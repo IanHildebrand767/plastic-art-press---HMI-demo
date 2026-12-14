@@ -11,25 +11,24 @@ h1{font-size:1.2rem;text-align:center}
 p.sub{font-size:.85rem;color:#94a3b8;text-align:center;max-width:640px}
 #wrap{width:100%;max-width:1000px;display:flex;justify-content:center}
 #bezel{background:#1e293b;border-radius:14px;padding:14px;border:2px solid #334155}
-#scale{transform-origin:top left}
 #hmi{width:480px;height:272px;background:#111827;color:#f1f5f9;font:12px Arial,sans-serif;position:relative;overflow:hidden;user-select:none}
 #hd{height:22px;background:#1d4ed8;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-weight:bold}
-#al{background:#dc2626;border-radius:3px;padding:0 5px;display:none}
+#al{border-radius:3px;padding:0 5px;display:none;background:#d97706}
 .pg{display:none;height:202px;padding:6px}
 .pg.on{display:block}
 #nav{position:absolute;bottom:0;left:0;right:0;height:48px;display:flex;gap:2px;background:#000}
 button{font:inherit;cursor:pointer;border:0;color:#fff;background:#334155;border-radius:4px}
 button:active{filter:brightness(1.4)}
-#nav button{flex:1;border-radius:0;font-size:14px;font-weight:bold}
+#nav button{flex:1;border-radius:0;font-size:13px;font-weight:bold}
 #nav button.on{background:#1d4ed8}
 #main{display:flex;gap:8px}
-.pl{width:290px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:190px}
+.pl{width:290px;display:grid;grid-template-rows:1fr 1fr;gap:4px;height:190px}
 .zn{border:1px solid #475569;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
-.zn span{font-size:22px;font-weight:bold}
+.zn span{font-size:28px;font-weight:bold}
 .rt{flex:1;display:flex;flex-direction:column;gap:5px}
 .box{background:#1f2937;border-radius:4px;padding:4px 6px}
 .box b{font-size:18px}
-.bar{height:8px;background:#374151;border-radius:3px;margin-top:3px}
+.bar{height:8px;background:#374151;border-radius:3px;margin-top:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:#22c55e;width:0}
 #runb{height:44px;font-size:16px;font-weight:bold;background:#16a34a}
 #runb.stop{background:#dc2626}
@@ -41,141 +40,232 @@ td,th{padding:3px 4px;text-align:center;border-bottom:1px solid #334155}
 .tg.on{background:#16a34a}
 .ar{padding:3px 4px;border-bottom:1px solid #334155}
 .ar.a{color:#fca5a5}
-#panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;max-width:640px;width:100%;display:flex;flex-direction:column;gap:8px}
-#panel h2{font-size:.95rem}
-#panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#panel button{padding:10px 14px;font-size:.9rem}
+.ar.w{color:#fcd34d}
+.mr{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #334155;font-size:14px}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;max-width:700px;width:100%;display:flex;flex-direction:column;gap:8px}
+.panel h2{font-size:.95rem}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel button{padding:10px 14px;font-size:.9rem}
 select{padding:8px;border-radius:6px;background:#0f172a;color:#e2e8f0;border:1px solid #475569}
 small{color:#94a3b8;line-height:1.4}
+svg{width:100%;height:auto;background:#0f172a;border-radius:8px}
+svg [data-a]{cursor:pointer}
 </style>
 </head>
 <body>
 <h1>Plastic Art Press – HMI Demo</h1>
 <p class="sub">Simulated 4-inch (480 × 272) operator panel for the dual-stage plastic sheet press. Tap the screen like the real touch panel.</p>
 
-<div id="wrap"><div id="bezel"><div id="scale"><div id="hmi">
+<div id="wrap"><div id="bezel"><div id="hmi">
   <div id="hd"><span>PLASTIC ART PRESS</span><span id="st">STOPPED</span><span id="clk">00:00</span><span id="al"></span></div>
-
   <div class="pg on" id="pg-main"><div id="main">
     <div class="pl">
-      <div class="zn" id="zn0">1A<span id="t0"></span></div>
-      <div class="zn" id="zn1">1B<span id="t1"></span></div>
-      <div class="zn" id="zn2">2A<span id="t2"></span></div>
-      <div class="zn" id="zn3">2B<span id="t3"></span></div>
+      <div class="zn" id="zn0">1A – TOP PLATE (5 heaters)<span id="t0"></span></div>
+      <div class="zn" id="zn1">1B – BOTTOM PLATE (3 heaters)<span id="t1"></span></div>
     </div>
     <div class="rt">
-      <div class="box">PRESSURE<br><b id="pr">0</b> psi<div class="bar"><i id="prb"></i></div></div>
+      <div class="box">PRESSURE <b id="pr">0</b> psi<div class="bar"><i id="prb"></i></div><b id="prs" style="font-size:12px"></b></div>
       <div class="box">SETPOINT <b id="sp">482.2</b>°C<br>VENT FAN: <span id="fan">OFF</span></div>
       <button id="runb" data-a="run">START</button>
     </div>
   </div></div>
-
   <div class="pg" id="pg-heat">
     <div class="spr">SETPOINT <button data-a="spDn">−</button><b id="sp2" data-a="spSet" style="font-size:20px;cursor:pointer;text-decoration:underline">482.2</b>°C <button data-a="spUp">+</button></div>
     <table>
-      <tr><th>Zone</th><th>Temp</th><th>Heater output</th><th>Enable</th></tr>
-      <tr><td>1A</td><td id="ht0"></td><td id="hd0"></td><td><button class="tg on" id="he0" data-a="en" data-i="0">ON</button></td></tr>
-      <tr><td>1B</td><td id="ht1"></td><td id="hd1"></td><td><button class="tg on" id="he1" data-a="en" data-i="1">ON</button></td></tr>
-      <tr><td>2A</td><td id="ht2"></td><td id="hd2"></td><td><button class="tg on" id="he2" data-a="en" data-i="2">ON</button></td></tr>
-      <tr><td>2B</td><td id="ht3"></td><td id="hd3"></td><td><button class="tg on" id="he3" data-a="en" data-i="3">ON</button></td></tr>
+      <tr><th>Plate</th><th>Temp</th><th>Heater output</th><th>Enable</th></tr>
+      <tr><td>1A (top)</td><td id="ht0"></td><td id="hd0"></td><td><button class="tg on" id="he0" data-a="en" data-i="0">ON</button></td></tr>
+      <tr><td>1B (bottom)</td><td id="ht1"></td><td id="hd1"></td><td><button class="tg on" id="he1" data-a="en" data-i="1">ON</button></td></tr>
     </table>
   </div>
-
+  <div class="pg" id="pg-maint"><div style="display:flex;gap:12px">
+    <div style="flex:1"><b>1A – TOP PLATE</b><div id="mc0"></div></div>
+    <div style="flex:1"><b>1B – BOTTOM PLATE</b><div id="mc1"></div></div>
+  </div></div>
   <div class="pg" id="pg-alarm">
-    <div id="alist"></div>
-    <button data-a="ack" style="position:absolute;right:8px;top:30px;width:90px;height:34px;background:#d97706">ACK</button>
+    <div id="alist" style="width:380px"></div>
+    <button data-a="ack" style="position:absolute;right:8px;top:30px;width:80px;height:34px;background:#d97706">ACK</button>
   </div>
-
   <div id="nav">
     <button class="on" data-p="main">MAIN</button>
     <button data-p="heat">HEATERS</button>
+    <button data-p="maint">MAINT</button>
     <button data-p="alarm">ALARMS</button>
   </div>
-</div></div></div></div>
+</div></div></div>
 
-<div id="panel">
+<div class="panel">
   <h2>At the press (not on the HMI)</h2>
   <div class="row">
-    <button data-a="pump">Pump jack (+150 psi)</button>
+    <button data-a="pump">Pump jack +1 psi</button>
+    <button data-a="bleed">Bleed −1 psi</button>
     <button data-a="rel">Open release valve</button>
-    <button data-a="reset" style="background:#475569">Reset demo</button>
   </div>
   <div class="row">
-    <label>Sim speed <select id="speed"><option value="1">1× (real time)</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
+    <button data-a="reset" style="background:#475569">Reset demo</button>
+    <button data-a="pause" id="pz" style="background:#2563eb">Pause demo</button>
+    <label>Sim speed <select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="100">100×</option></select></label>
   </div>
-  <small>The jack is manual, so the HMI only reads pressure. Try: START, watch the platens warm to the setpoint, pump the jack past the limit to trigger the over-pressure alarm, or raise the setpoint and pump heat in at 30× to see the over-temp trip.</small>
+  <div class="row">
+    <button data-a="stk" id="stk" style="background:#7c2d12">Fault: stuck heater relay (top plate 1A)</button>
+  </div>
+  <small>The jack is manual, so the HMI only reads pressure. Above 5 psi a warning shows; above 15 psi the E-stop trips (you can keep pumping to test it). The E-stop also trips on over-temperature, the E-stop button, or the cabinet door opening. It cuts heater power, and the alarm clears by itself once the cause is gone (door closed, button released, pressure and temperature normal). Press START again to resume heating.</small>
+</div>
+
+<div class="panel">
+  <h2>Press frame &amp; electrical cabinet</h2>
+  <svg viewBox="0 0 490 280" id="frame">
+    <rect x="50" y="250" width="290" height="14" fill="#475569"/>
+    <rect x="58" y="20" width="14" height="230" fill="#64748b"/><rect x="318" y="20" width="14" height="230" fill="#64748b"/>
+    <rect x="58" y="20" width="274" height="16" fill="#64748b"/>
+    <rect x="110" y="4" width="150" height="16" fill="#334155"/><text x="185" y="16" font-size="9" fill="#cbd5e1" text-anchor="middle">FUME HOOD</text>
+    <circle id="fanc" cx="278" cy="12" r="6" fill="#475569"/><text x="290" y="15" font-size="8" fill="#94a3b8">fan</text>
+    <rect id="pa0" x="78" y="40" width="234" height="20" fill="#1e3a8a"/><g id="hct"></g>
+    <text id="pt0" x="195" y="57" font-size="9" fill="#fff" text-anchor="middle"></text>
+    <g id="lift">
+      <rect x="150" y="140" width="90" height="10" fill="#e2e8f0" opacity=".85"/>
+      <rect id="pa1" x="78" y="150" width="234" height="20" fill="#1e3a8a"/><g id="hcb"></g>
+      <text id="pt1" x="195" y="167" font-size="9" fill="#fff" text-anchor="middle"></text>
+      <rect id="rod" x="180" y="170" width="12" height="40" fill="#cbd5e1"/>
+    </g>
+    <rect x="166" y="190" width="40" height="60" fill="#0ea5e9"/>
+    <text id="gauge" x="186" y="225" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+    <text x="196" y="274" font-size="9" fill="#94a3b8" text-anchor="middle">manual bottle jack</text>
+    <rect x="332" y="70" width="8" height="30" fill="#64748b"/>
+    <rect x="338" y="60" width="100" height="180" fill="#1f2937" stroke="#475569"/>
+    <g id="inner" style="display:none">
+      <text x="388" y="72" font-size="8" fill="#94a3b8" text-anchor="middle">FUSES – tap a red one to replace</text>
+      <g id="fzs"></g>
+      <rect x="346" y="120" width="84" height="24" fill="#334155"/><text x="388" y="136" font-size="10" fill="#e2e8f0" text-anchor="middle">PLC + relays</text>
+    </g>
+    <g id="doorC" data-a="door"><rect x="338" y="60" width="100" height="140" fill="#64748b" stroke="#94a3b8"/><text x="388" y="125" font-size="10" fill="#fff" text-anchor="middle">ELECTRICAL</text><text x="388" y="138" font-size="10" fill="#fff" text-anchor="middle">CABINET</text><text x="388" y="190" font-size="8" fill="#e2e8f0" text-anchor="middle">tap door to open</text><rect x="344" y="95" width="5" height="22" fill="#e2e8f0"/></g>
+    <polygon id="doorO" data-a="door" style="display:none" points="438,60 480,48 480,212 438,200" fill="#64748b" stroke="#94a3b8"/>
+    <circle cx="370" cy="222" r="18" fill="#facc15"/><circle id="esb" data-a="estop" cx="370" cy="222" r="14" fill="#dc2626" stroke="#7f1d1d"/>
+    <text x="370" y="254" font-size="8" fill="#e2e8f0" text-anchor="middle">E-STOP</text>
+    <circle id="lg" cx="420" cy="222" r="8" fill="#475569"/>
+  </svg>
+  <small>Tap the door to open or close it (opening trips the E-stop), and tap the red E-stop button to press or release it. The lower plate and sheet rise as you pump the jack, up to full travel at 15 psi. Plates are colored by temperature, and the dots are the heaters: amber when OK, red when the fuse has blown.</small>
 </div>
 
 <script>
 // ---- Editable constants (placeholders: replace with your real press values) ----
-const C={amb:22,spMin:100,spMax:500,over:520,pMax:2000,step:150,
-  cap:13500,   // J/K thermal mass per platen zone
-  pw:1200,     // W per zone (2 x 600 W heaters)
-  loss:2,fanLoss:.3,kp:.05,ki:.001};
+const C={amb:22,spMin:100,spMax:500,over:520,
+  pWarn:5,pTrip:15,pCap:25,pScale:20,   // psi: warning above 5, E-stop above 15
+  cap:15000,   // J/K thermal mass per plate
+  hw:600,      // W per heater
+  loss:3,fanLoss:.5,kp:.05,ki:.001,
+  lifeHrs:4,   // hours of full-power heating per heater (shortened for demo)
+  life0:[95,90,100,85,22,100,95,90]}; // hidden starting life %, heaters 1A-1..1A-5, 1B-1..1B-3
+const ZH=[[0,1,2,3,4],[5,6,7]];
+const hid=h=>h<5?'1A-'+(h+1):'1B-'+(h-4);
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let S;
+const mmss=t=>{t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+let S,sig='';
+
 function init(){
-  S={run:false,sp:482.2,P:0,t:0,fan:false,al:{},
-     z:['1A','1B','2A','2B'].map(n=>({n,T:C.amb,en:true,d:0,I:0}))};
-  [0,1,2,3].forEach(i=>{$('he'+i).textContent='ON';$('he'+i).classList.add('on')});
+  S={run:false,sp:482.2,P:0,t:0,fan:false,paused:false,es:null,btn:false,door:false,al:{},
+     z:[0,1].map(()=>({T:C.amb,en:true,d:0,I:0,stuck:false})),
+     h:C.life0.map(l=>({life:l,fuse:true}))};
+  [0,1].forEach(i=>{$('he'+i).textContent='ON';$('he'+i).classList.add('on')});
   sig='';
 }
-let sig='';
-const mmss=t=>{t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function raise(k,txt,w){ if(!S.al[k]) S.al[k]={txt,ack:false,w,t:mmss(S.t)}; }
+function trip(r){ if(S.es) return; S.es=r; S.run=false; raise('es','E-STOP: '+r); }
 
-function raise(k,txt){ if(!S.al[k]) S.al[k]={txt,ack:false,t:mmss(S.t)}; }
+function chk(){
+  if(!S.es){
+    if(S.z.some(z=>z.T>C.over)) trip('OVER-TEMP (>'+C.over+'°C)');
+    else if(S.P>C.pTrip) trip('OVER-PRESSURE (>'+C.pTrip+' psi)');
+  } else if(!S.btn&&!S.door&&S.P<=C.pTrip&&S.z.every(z=>z.T<C.over&&!z.stuck)){
+    S.es=null;delete S.al.es;
+  }
+  if(S.P>C.pWarn) raise('pw','PRESSURE WARNING (>'+C.pWarn+' psi)',1); else delete S.al.pw;
+}
 
 function tick(){
+  if(S.paused) return;
   const dt=0.1*Number($('speed').value);
   S.t+=dt;
-  const trip=!!S.al.ot;
-  if(trip) S.run=false;
-  S.fan=S.run&&S.z.some(z=>z.T>60) || S.z.some(z=>z.T>120);
-  S.z.forEach(z=>{
-    if(S.run&&z.en&&!trip){
+  const off=!!S.es;
+  S.z.forEach((z,i)=>{
+    const hs=ZH[i],live=hs.filter(h=>S.h[h].fuse).length;
+    if(off){z.d=0;z.I=0}
+    else if(z.stuck){z.d=1}
+    else if(S.run&&z.en){
       const e=S.sp-z.T;
       z.I=clamp(z.I+(Math.abs(e)<30?e*dt:0),0,1000);
       z.d=clamp(C.kp*e+C.ki*z.I,0,1);
     } else {z.d=0;z.I=0}
+    hs.forEach(h=>{const H=S.h[h];
+      if(H.fuse&&z.d>0){H.life-=z.d*dt/(C.lifeHrs*3600)*100;
+        if(H.life<=0){H.life=0;H.fuse=false;raise('f'+h,'FUSE BLOWN '+hid(h)+' – REPLACE HEATER')}}});
     const loss=C.loss+(S.fan?C.fanLoss:0);
-    z.T+=(z.d*C.pw-loss*(z.T-C.amb))/C.cap*dt;
+    z.T+=(z.d*live*C.hw-loss*(z.T-C.amb))/C.cap*dt;
   });
-  S.P=Math.max(0,S.P-0.1*dt);
-  // alarms
-  if(S.z.some(z=>z.T>C.over)) raise('ot','OVER-TEMP TRIP (>'+C.over+'°C)');
-  else if(S.al.ot&&S.al.ot.ack) delete S.al.ot;
-  if(S.P>C.pMax) raise('op','OVER-PRESSURE (>'+C.pMax+' psi)');
-  else if(S.al.op&&S.al.op.ack) delete S.al.op;
-  refresh();
+  S.fan=!off&&S.z.some(z=>z.T>60);
+  chk();refresh();
 }
 
 function heat(T){return 'hsl('+(210-clamp((T-20)/460,0,1)*210)+' 70% 32%)'}
 function refresh(){
-  const trip=!!S.al.ot;
-  $('st').textContent=trip?'TRIPPED':S.run?'RUNNING':'STOPPED';
+  $('st').textContent=S.es?'E-STOP':S.paused?'PAUSED':S.run?'RUNNING':'STOPPED';
+  $('hd').style.background=S.es?'#b91c1c':'#1d4ed8';
   $('clk').textContent=mmss(S.t);
   S.z.forEach((z,i)=>{
-    $('t'+i).textContent=z.T.toFixed(0)+'°C';
-    $('zn'+i).style.background=heat(z.T);
-    $('ht'+i).textContent=z.T.toFixed(0)+'°C';
-    $('hd'+i).textContent=(z.d*100).toFixed(0)+'%';
+    const t=z.T.toFixed(0)+'°C',c=heat(z.T);
+    $('t'+i).textContent=t;$('zn'+i).style.background=c;
+    $('ht'+i).textContent=t;$('hd'+i).textContent=(z.d*100).toFixed(0)+'%';
+    $('pa'+i).setAttribute('fill',c);$('pt'+i).textContent=t;
   });
-  $('pr').textContent=Math.round(S.P);
-  $('prb').style.width=clamp(S.P/C.pMax*100,0,100)+'%';
-  $('prb').style.background=S.P>C.pMax?'#dc2626':'#22c55e';
+  const P=S.P,pc=P>C.pTrip?'#ef4444':P>C.pWarn?'#f59e0b':'#22c55e';
+  $('pr').textContent=P;
+  $('prb').style.width=clamp(P/C.pScale*100,0,100)+'%';$('prb').style.background=pc;
+  $('prs').textContent=P>C.pTrip?'OVER LIMIT – E-STOP':P>C.pWarn?'WARNING (>'+C.pWarn+' psi)':'NORMAL';
+  $('prs').style.color=pc;
   $('sp').textContent=S.sp.toFixed(1);$('sp2').textContent=S.sp.toFixed(1);
   $('fan').textContent=S.fan?'ON':'OFF';
   const rb=$('runb');rb.textContent=S.run?'STOP':'START';rb.className=S.run?'stop':'';
-  const keys=Object.keys(S.al);
-  const n=keys.length;
+  const keys=Object.keys(S.al),n=keys.length;
   $('al').style.display=n?'block':'none';$('al').textContent='ALARM '+n;
+  $('al').style.background=S.es?'#dc2626':'#d97706';
   const s=keys.map(k=>k+S.al[k].ack).join();
   if(s!==sig){sig=s;
-    $('alist').innerHTML=n?keys.map(k=>'<div class="ar '+(S.al[k].ack?'':'a')+'">'+S.al[k].t+' &nbsp; '+S.al[k].txt+(S.al[k].ack?' (acked)':'')+'</div>').join(''):'<div class="ar">No active alarms</div>';
+    $('alist').innerHTML=n?keys.map(k=>'<div class="ar '+(S.al[k].w?'w':S.al[k].ack?'':'a')+'">'+S.al[k].t+' &nbsp; '+S.al[k].txt+(S.al[k].ack?' (acked)':'')+'</div>').join(''):'<div class="ar">No active alarms</div>';
   }
+  // frame
+  $('lift').setAttribute('transform','translate(0,'+(-Math.min(P,C.pTrip)/C.pTrip*80)+')');
+  $('rod').setAttribute('height',40+Math.min(P,C.pTrip)/C.pTrip*80);
+  $('gauge').textContent=P+' psi';$('gauge').setAttribute('fill',pc);
+  $('fanc').setAttribute('fill',S.fan?'#38bdf8':'#475569');
+  $('doorC').style.display=S.door?'none':'';
+  $('doorO').style.display=S.door?'':'none';
+  $('inner').style.display=S.door?'':'none';
+  $('esb').setAttribute('r',S.btn?10:14);
+  $('esb').setAttribute('fill',S.btn?'#7f1d1d':'#dc2626');
+  $('lg').setAttribute('fill',S.es?'#dc2626':S.run?'#22c55e':'#475569');
+  $('pz').textContent=S.paused?'Resume demo':'Pause demo';
+  $('stk').textContent=S.z[0].stuck?'Clear stuck relay (top plate 1A)':'Fault: stuck heater relay (top plate 1A)';
+  S.h.forEach((H,h)=>{
+    $('ms'+h).textContent=H.fuse?'OK':'REPLACE';
+    $('ms'+h).style.color=H.fuse?'#22c55e':'#ef4444';
+    $('hc'+h).setAttribute('fill',H.fuse?'#f59e0b':'#dc2626');
+    $('fz'+h).setAttribute('fill',H.fuse?'#22c55e':'#dc2626');
+  });
 }
+
+// build heater rows, cartridge dots and cabinet fuses once
+(function(){
+  let m=['',''],f='',c=['',''];
+  for(let h=0;h<8;h++){
+    const z=h<5?0:1;
+    m[z]+='<div class="mr"><span>'+hid(h)+'</span><b id="ms'+h+'">OK</b></div>';
+    c[z]+='<circle id="hc'+h+'" cx="'+(z?117+(h-5)*78:98+h*46.5)+'" cy="'+(z?157:47)+'" r="3.5" fill="#f59e0b"/>';
+    f+='<rect id="fz'+h+'" data-a="rep" data-i="'+h+'" x="'+(350+(h%4)*20)+'" y="'+(80+(h>>2)*18)+'" width="14" height="10" fill="#22c55e"><title>'+hid(h)+'</title></rect>';
+  }
+  $('mc0').innerHTML=m[0];$('mc1').innerHTML=m[1];
+  $('hct').innerHTML=c[0];$('hcb').innerHTML=c[1];$('fzs').innerHTML=f;
+})();
 
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-p]');
@@ -187,34 +277,32 @@ document.addEventListener('click',e=>{
   }
   const b=e.target.closest('[data-a]'); if(!b) return;
   switch(b.dataset.a){
-    case 'run': if(!S.al.ot) S.run=!S.run; break;
+    case 'run': if(!S.es) S.run=!S.run; break;
     case 'spUp': S.sp=Math.min(C.spMax,Math.round((S.sp+5)*10)/10); break;
     case 'spDn': S.sp=Math.max(C.spMin,Math.round((S.sp-5)*10)/10); break;
-    case 'en': {const z=S.z[b.dataset.i];z.en=!z.en;b.textContent=z.en?'ON':'OFF';b.classList.toggle('on',z.en);break}
     case 'spSet': {const v=parseFloat(prompt('Setpoint (°C), '+C.spMin+' to '+C.spMax,S.sp));if(!isNaN(v))S.sp=clamp(Math.round(v*10)/10,C.spMin,C.spMax);break}
+    case 'en': {const z=S.z[b.dataset.i];z.en=!z.en;b.textContent=z.en?'ON':'OFF';b.classList.toggle('on',z.en);break}
     case 'ack': Object.values(S.al).forEach(a=>a.ack=true); sig=''; break;
-    case 'pump': S.P+=C.step; break;
+    case 'pump': S.P=Math.min(C.pCap,S.P+1); break;
+    case 'bleed': S.P=Math.max(0,S.P-1); break;
     case 'rel': S.P=0; break;
+    case 'stk': S.z[0].stuck=!S.z[0].stuck; break;
+    case 'pause': S.paused=!S.paused; break;
     case 'reset': init(); break;
+    case 'door': S.door=!S.door; if(S.door) trip('CABINET OPENED'); break;
+    case 'estop': S.btn=!S.btn; if(S.btn) trip('E-STOP PRESSED'); break;
+    case 'rep': if(S.door){const h=+b.dataset.i;S.h[h]={life:100,fuse:true};delete S.al['f'+h];sig=''} break;
   }
-  refresh();
+  chk();refresh();
 });
 
 function fit(){
-  const k=Math.min(2.2,(document.getElementById('wrap').clientWidth-40)/480);
-  const sc=$('scale');sc.style.transform='scale('+k+')';
-  sc.style.width=480*k+'px';sc.style.height=272*k+'px';
-  $('hmi').style.transformOrigin='top left';
-}
-// apply scale to the hmi element itself so layout box matches
-function fit2(){
   const k=Math.min(2.2,Math.max(.6,(document.getElementById('wrap').clientWidth-40)/480));
   const h=$('hmi');h.style.transform='scale('+k+')';h.style.transformOrigin='top left';
-  $('scale').style.transform='none';
-  $('scale').style.width=480*k+'px';$('scale').style.height=272*k+'px';
+  h.style.marginRight=(480*k-480)+'px';h.style.marginBottom=(272*k-272)+'px';
 }
-window.addEventListener('resize',fit2);
-init();fit2();refresh();
+window.addEventListener('resize',fit);
+init();fit();refresh();
 setInterval(tick,100);
 </script>
 </body>
