@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plastic Art Press – HMI Demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0b1220;color:#e2e8f0;font-family:system-ui,Arial,sans-serif;padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{font-size:1.2rem;text-align:center}
+p.sub{font-size:.85rem;color:#94a3b8;text-align:center;max-width:640px}
+#wrap{width:100%;max-width:1000px;display:flex;justify-content:center}
+#bezel{background:#1e293b;border-radius:14px;padding:14px;border:2px solid #334155}
+#scale{transform-origin:top left}
+#hmi{width:480px;height:272px;background:#111827;color:#f1f5f9;font:12px Arial,sans-serif;position:relative;overflow:hidden;user-select:none}
+#hd{height:22px;background:#1d4ed8;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-weight:bold}
+#al{background:#dc2626;border-radius:3px;padding:0 5px;display:none}
+.pg{display:none;height:202px;padding:6px}
+.pg.on{display:block}
+#nav{position:absolute;bottom:0;left:0;right:0;height:48px;display:flex;gap:2px;background:#000}
+button{font:inherit;cursor:pointer;border:0;color:#fff;background:#334155;border-radius:4px}
+button:active{filter:brightness(1.4)}
+#nav button{flex:1;border-radius:0;font-size:14px;font-weight:bold}
+#nav button.on{background:#1d4ed8}
+#main{display:flex;gap:8px}
+.pl{width:290px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:190px}
+.zn{border:1px solid #475569;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
+.zn span{font-size:22px;font-weight:bold}
+.rt{flex:1;display:flex;flex-direction:column;gap:5px}
+.box{background:#1f2937;border-radius:4px;padding:4px 6px}
+.box b{font-size:18px}
+.bar{height:8px;background:#374151;border-radius:3px;margin-top:3px}
+.bar i{display:block;height:100%;background:#22c55e;width:0}
+#runb{height:44px;font-size:16px;font-weight:bold;background:#16a34a}
+#runb.stop{background:#dc2626}
+table{width:100%;border-collapse:collapse;margin-top:4px}
+td,th{padding:3px 4px;text-align:center;border-bottom:1px solid #334155}
+.spr{display:flex;align-items:center;gap:8px;justify-content:center}
+.spr button{width:44px;height:30px;font-size:18px}
+.tg{width:48px;height:24px}
+.tg.on{background:#16a34a}
+.ar{padding:3px 4px;border-bottom:1px solid #334155}
+.ar.a{color:#fca5a5}
+#panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;max-width:640px;width:100%;display:flex;flex-direction:column;gap:8px}
+#panel h2{font-size:.95rem}
+#panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#panel button{padding:10px 14px;font-size:.9rem}
+select{padding:8px;border-radius:6px;background:#0f172a;color:#e2e8f0;border:1px solid #475569}
+small{color:#94a3b8;line-height:1.4}
+</style>
+</head>
+<body>
+<h1>Plastic Art Press – HMI Demo</h1>
+<p class="sub">Simulated 4-inch (480 × 272) operator panel for the dual-stage plastic sheet press. Tap the screen like the real touch panel.</p>
+
+<div id="wrap"><div id="bezel"><div id="scale"><div id="hmi">
+  <div id="hd"><span>PLASTIC ART PRESS</span><span id="st">STOPPED</span><span id="clk">00:00</span><span id="al"></span></div>
+
+  <div class="pg on" id="pg-main"><div id="main">
+    <div class="pl">
+      <div class="zn" id="zn0">1A<span id="t0"></span></div>
+      <div class="zn" id="zn1">1B<span id="t1"></span></div>
+      <div class="zn" id="zn2">2A<span id="t2"></span></div>
+      <div class="zn" id="zn3">2B<span id="t3"></span></div>
+    </div>
+    <div class="rt">
+      <div class="box">PRESSURE<br><b id="pr">0</b> psi<div class="bar"><i id="prb"></i></div></div>
+      <div class="box">SETPOINT <b id="sp">180</b>°C<br>VENT FAN: <span id="fan">OFF</span></div>
+      <button id="runb" data-a="run">START</button>
+    </div>
+  </div></div>
+
+  <div class="pg" id="pg-heat">
+    <div class="spr">SETPOINT <button data-a="spDn">−</button><b id="sp2" style="font-size:20px">180</b>°C <button data-a="spUp">+</button></div>
+    <table>
+      <tr><th>Zone</th><th>Temp</th><th>Heater output</th><th>Enable</th></tr>
+      <tr><td>1A</td><td id="ht0"></td><td id="hd0"></td><td><button class="tg on" id="he0" data-a="en" data-i="0">ON</button></td></tr>
+      <tr><td>1B</td><td id="ht1"></td><td id="hd1"></td><td><button class="tg on" id="he1" data-a="en" data-i="1">ON</button></td></tr>
+      <tr><td>2A</td><td id="ht2"></td><td id="hd2"></td><td><button class="tg on" id="he2" data-a="en" data-i="2">ON</button></td></tr>
+      <tr><td>2B</td><td id="ht3"></td><td id="hd3"></td><td><button class="tg on" id="he3" data-a="en" data-i="3">ON</button></td></tr>
+    </table>
+  </div>
+
+  <div class="pg" id="pg-alarm">
+    <div id="alist"></div>
+    <button data-a="ack" style="position:absolute;right:8px;top:30px;width:90px;height:34px;background:#d97706">ACK</button>
+  </div>
+
+  <div id="nav">
+    <button class="on" data-p="main">MAIN</button>
+    <button data-p="heat">HEATERS</button>
+    <button data-p="alarm">ALARMS</button>
+  </div>
+</div></div></div></div>
+
+<div id="panel">
+  <h2>At the press (not on the HMI)</h2>
+  <div class="row">
+    <button data-a="pump">Pump jack (+150 psi)</button>
+    <button data-a="rel">Open release valve</button>
+    <button data-a="reset" style="background:#475569">Reset demo</button>
+  </div>
+  <div class="row">
+    <label>Sim speed <select id="speed"><option value="1">1× (real time)</option><option value="10" selected>10×</option><option value="30">30×</option></select></label>
+  </div>
+  <small>The jack is manual, so the HMI only reads pressure. Try: START, watch the platens warm to the setpoint, pump the jack past the limit to trigger the over-pressure alarm, or raise the setpoint and pump heat in at 30× to see the over-temp trip.</small>
+</div>
+
+<script>
+// ---- Editable constants (placeholders: replace with your real press values) ----
+const C={amb:22,spMin:100,spMax:220,over:250,pMax:2000,step:150,
+  cap:13500,   // J/K thermal mass per platen zone
+  pw:1200,     // W per zone (2 x 600 W heaters)
+  loss:5,fanLoss:5,kp:.05,ki:.0004};
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+let S;
+function init(){
+  S={run:false,sp:180,P:0,t:0,fan:false,al:{},
+     z:['1A','1B','2A','2B'].map(n=>({n,T:C.amb,en:true,d:0,I:0}))};
+  [0,1,2,3].forEach(i=>{$('he'+i).textContent='ON';$('he'+i).classList.add('on')});
+  sig='';
+}
+let sig='';
+const mmss=t=>{t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+
+function raise(k,txt){ if(!S.al[k]) S.al[k]={txt,ack:false,t:mmss(S.t)}; }
+
+function tick(){
+  const dt=0.1*Number($('speed').value);
+  S.t+=dt;
+  const trip=!!S.al.ot;
+  if(trip) S.run=false;
+  S.fan=S.run&&S.z.some(z=>z.T>60) || S.z.some(z=>z.T>120);
+  S.z.forEach(z=>{
+    if(S.run&&z.en&&!trip){
+      const e=S.sp-z.T;
+      z.I=clamp(z.I+e*dt,0,2500);
+      z.d=clamp(C.kp*e+C.ki*z.I,0,1);
+    } else {z.d=0;z.I=0}
+    const loss=C.loss+(S.fan?C.fanLoss:0);
+    z.T+=(z.d*C.pw-loss*(z.T-C.amb))/C.cap*dt;
+  });
+  S.P=Math.max(0,S.P-0.1*dt);
+  // alarms
+  if(S.z.some(z=>z.T>C.over)) raise('ot','OVER-TEMP TRIP (>'+C.over+'°C)');
+  else if(S.al.ot&&S.al.ot.ack) delete S.al.ot;
+  if(S.P>C.pMax) raise('op','OVER-PRESSURE (>'+C.pMax+' psi)');
+  else if(S.al.op&&S.al.op.ack) delete S.al.op;
+  refresh();
+}
+
+function heat(T){return 'hsl('+(210-clamp((T-20)/180,0,1)*210)+' 70% 32%)'}
+function refresh(){
+  const trip=!!S.al.ot;
+  $('st').textContent=trip?'TRIPPED':S.run?'RUNNING':'STOPPED';
+  $('clk').textContent=mmss(S.t);
+  S.z.forEach((z,i)=>{
+    $('t'+i).textContent=z.T.toFixed(0)+'°C';
+    $('zn'+i).style.background=heat(z.T);
+    $('ht'+i).textContent=z.T.toFixed(0)+'°C';
+    $('hd'+i).textContent=(z.d*100).toFixed(0)+'%';
+  });
+  $('pr').textContent=Math.round(S.P);
+  $('prb').style.width=clamp(S.P/C.pMax*100,0,100)+'%';
+  $('prb').style.background=S.P>C.pMax?'#dc2626':'#22c55e';
+  $('sp').textContent=S.sp;$('sp2').textContent=S.sp;
+  $('fan').textContent=S.fan?'ON':'OFF';
+  const rb=$('runb');rb.textContent=S.run?'STOP':'START';rb.className=S.run?'stop':'';
+  const keys=Object.keys(S.al);
+  const n=keys.length;
+  $('al').style.display=n?'block':'none';$('al').textContent='ALARM '+n;
+  const s=keys.map(k=>k+S.al[k].ack).join();
+  if(s!==sig){sig=s;
+    $('alist').innerHTML=n?keys.map(k=>'<div class="ar '+(S.al[k].ack?'':'a')+'">'+S.al[k].t+' &nbsp; '+S.al[k].txt+(S.al[k].ack?' (acked)':'')+'</div>').join(''):'<div class="ar">No active alarms</div>';
+  }
+}
+
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]');
+  if(p){
+    document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));
+    $('pg-'+p.dataset.p).classList.add('on');
+    document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===p));
+    return;
+  }
+  const b=e.target.closest('[data-a]'); if(!b) return;
+  switch(b.dataset.a){
+    case 'run': if(!S.al.ot) S.run=!S.run; break;
+    case 'spUp': S.sp=Math.min(C.spMax,S.sp+5); break;
+    case 'spDn': S.sp=Math.max(C.spMin,S.sp-5); break;
+    case 'en': {const z=S.z[b.dataset.i];z.en=!z.en;b.textContent=z.en?'ON':'OFF';b.classList.toggle('on',z.en);break}
+    case 'ack': Object.values(S.al).forEach(a=>a.ack=true); sig=''; break;
+    case 'pump': S.P+=C.step; break;
+    case 'rel': S.P=0; break;
+    case 'reset': init(); break;
+  }
+  refresh();
+});
+
+function fit(){
+  const k=Math.min(2.2,(document.getElementById('wrap').clientWidth-40)/480);
+  const sc=$('scale');sc.style.transform='scale('+k+')';
+  sc.style.width=480*k+'px';sc.style.height=272*k+'px';
+  $('hmi').style.transformOrigin='top left';
+}
+// apply scale to the hmi element itself so layout box matches
+function fit2(){
+  const k=Math.min(2.2,Math.max(.6,(document.getElementById('wrap').clientWidth-40)/480));
+  const h=$('hmi');h.style.transform='scale('+k+')';h.style.transformOrigin='top left';
+  $('scale').style.transform='none';
+  $('scale').style.width=480*k+'px';$('scale').style.height=272*k+'px';
+}
+window.addEventListener('resize',fit2);
+init();fit2();refresh();
+setInterval(tick,100);
+</script>
+</body>
+</html>
