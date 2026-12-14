@@ -65,13 +65,13 @@ small{color:#94a3b8;line-height:1.4}
     </div>
     <div class="rt">
       <div class="box">PRESSURE<br><b id="pr">0</b> psi<div class="bar"><i id="prb"></i></div></div>
-      <div class="box">SETPOINT <b id="sp">180</b>°C<br>VENT FAN: <span id="fan">OFF</span></div>
+      <div class="box">SETPOINT <b id="sp">482.2</b>°C<br>VENT FAN: <span id="fan">OFF</span></div>
       <button id="runb" data-a="run">START</button>
     </div>
   </div></div>
 
   <div class="pg" id="pg-heat">
-    <div class="spr">SETPOINT <button data-a="spDn">−</button><b id="sp2" style="font-size:20px">180</b>°C <button data-a="spUp">+</button></div>
+    <div class="spr">SETPOINT <button data-a="spDn">−</button><b id="sp2" data-a="spSet" style="font-size:20px;cursor:pointer;text-decoration:underline">482.2</b>°C <button data-a="spUp">+</button></div>
     <table>
       <tr><th>Zone</th><th>Temp</th><th>Heater output</th><th>Enable</th></tr>
       <tr><td>1A</td><td id="ht0"></td><td id="hd0"></td><td><button class="tg on" id="he0" data-a="en" data-i="0">ON</button></td></tr>
@@ -101,23 +101,23 @@ small{color:#94a3b8;line-height:1.4}
     <button data-a="reset" style="background:#475569">Reset demo</button>
   </div>
   <div class="row">
-    <label>Sim speed <select id="speed"><option value="1">1× (real time)</option><option value="10" selected>10×</option><option value="30">30×</option></select></label>
+    <label>Sim speed <select id="speed"><option value="1">1× (real time)</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
   </div>
   <small>The jack is manual, so the HMI only reads pressure. Try: START, watch the platens warm to the setpoint, pump the jack past the limit to trigger the over-pressure alarm, or raise the setpoint and pump heat in at 30× to see the over-temp trip.</small>
 </div>
 
 <script>
 // ---- Editable constants (placeholders: replace with your real press values) ----
-const C={amb:22,spMin:100,spMax:220,over:250,pMax:2000,step:150,
+const C={amb:22,spMin:100,spMax:500,over:520,pMax:2000,step:150,
   cap:13500,   // J/K thermal mass per platen zone
   pw:1200,     // W per zone (2 x 600 W heaters)
-  loss:5,fanLoss:5,kp:.05,ki:.0004};
+  loss:2,fanLoss:.3,kp:.05,ki:.001};
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 let S;
 function init(){
-  S={run:false,sp:180,P:0,t:0,fan:false,al:{},
+  S={run:false,sp:482.2,P:0,t:0,fan:false,al:{},
      z:['1A','1B','2A','2B'].map(n=>({n,T:C.amb,en:true,d:0,I:0}))};
   [0,1,2,3].forEach(i=>{$('he'+i).textContent='ON';$('he'+i).classList.add('on')});
   sig='';
@@ -136,7 +136,7 @@ function tick(){
   S.z.forEach(z=>{
     if(S.run&&z.en&&!trip){
       const e=S.sp-z.T;
-      z.I=clamp(z.I+e*dt,0,2500);
+      z.I=clamp(z.I+(Math.abs(e)<30?e*dt:0),0,1000);
       z.d=clamp(C.kp*e+C.ki*z.I,0,1);
     } else {z.d=0;z.I=0}
     const loss=C.loss+(S.fan?C.fanLoss:0);
@@ -151,7 +151,7 @@ function tick(){
   refresh();
 }
 
-function heat(T){return 'hsl('+(210-clamp((T-20)/180,0,1)*210)+' 70% 32%)'}
+function heat(T){return 'hsl('+(210-clamp((T-20)/460,0,1)*210)+' 70% 32%)'}
 function refresh(){
   const trip=!!S.al.ot;
   $('st').textContent=trip?'TRIPPED':S.run?'RUNNING':'STOPPED';
@@ -165,7 +165,7 @@ function refresh(){
   $('pr').textContent=Math.round(S.P);
   $('prb').style.width=clamp(S.P/C.pMax*100,0,100)+'%';
   $('prb').style.background=S.P>C.pMax?'#dc2626':'#22c55e';
-  $('sp').textContent=S.sp;$('sp2').textContent=S.sp;
+  $('sp').textContent=S.sp.toFixed(1);$('sp2').textContent=S.sp.toFixed(1);
   $('fan').textContent=S.fan?'ON':'OFF';
   const rb=$('runb');rb.textContent=S.run?'STOP':'START';rb.className=S.run?'stop':'';
   const keys=Object.keys(S.al);
@@ -188,9 +188,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   switch(b.dataset.a){
     case 'run': if(!S.al.ot) S.run=!S.run; break;
-    case 'spUp': S.sp=Math.min(C.spMax,S.sp+5); break;
-    case 'spDn': S.sp=Math.max(C.spMin,S.sp-5); break;
+    case 'spUp': S.sp=Math.min(C.spMax,Math.round((S.sp+5)*10)/10); break;
+    case 'spDn': S.sp=Math.max(C.spMin,Math.round((S.sp-5)*10)/10); break;
     case 'en': {const z=S.z[b.dataset.i];z.en=!z.en;b.textContent=z.en?'ON':'OFF';b.classList.toggle('on',z.en);break}
+    case 'spSet': {const v=parseFloat(prompt('Setpoint (°C), '+C.spMin+' to '+C.spMax,S.sp));if(!isNaN(v))S.sp=clamp(Math.round(v*10)/10,C.spMin,C.spMax);break}
     case 'ack': Object.values(S.al).forEach(a=>a.ack=true); sig=''; break;
     case 'pump': S.P+=C.step; break;
     case 'rel': S.P=0; break;
