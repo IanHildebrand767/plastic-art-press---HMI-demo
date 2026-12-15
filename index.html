@@ -34,12 +34,14 @@ button:active{filter:brightness(1.4)}
 .box b{font-size:18px}
 .bar{height:8px;background:#374151;border-radius:3px;margin-top:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:#22c55e;width:0}
-#runb{height:44px;font-size:16px;font-weight:bold;background:#16a34a}
+#runb{height:38px;font-size:16px;font-weight:bold;background:#16a34a}
 #runb.stop{background:#dc2626}
 table{width:100%;border-collapse:collapse;margin-top:4px}
 td,th{padding:3px 4px;text-align:center;border-bottom:1px solid #334155}
-.spr{display:flex;align-items:center;gap:8px;justify-content:center}
-.spr button{width:44px;height:30px;font-size:18px}
+.spr{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px}
+.spr button{width:44px;height:26px;font-size:18px}
+.fm{display:flex;gap:4px;margin-top:3px}
+.fm button{flex:1;height:24px;font-size:12px;font-weight:bold}
 .tg{width:48px;height:24px}
 .tg.on{background:#16a34a}
 .ar{padding:3px 4px;border-bottom:1px solid #334155}
@@ -119,7 +121,7 @@ svg [data-a]{cursor:pointer}
   <div class="row">
     <button data-a="stk" id="stk" style="background:#7c2d12">Fault: stuck heater relay (section 1A)</button>
   </div>
-  <small>The jack is manual, so the HMI only reads pressure. The first 8 pumps just close the gap between the plates (0 psi); after contact each pump adds 1 psi. Open the release valve to lower the ram slowly (pressure drops first, then the plate), and close it at any time to stop. Above 5 psi a warning shows; above 15 psi the E-stop trips (you can keep pumping to test it). The E-stop also trips on over-temperature, the E-stop button, or the cabinet door opening. It cuts heater power, and the alarm clears by itself once the cause is gone (door closed, button released, pressure and temperature normal). Press START again to resume heating.</small>
+  <small>The vent fan has its own OFF / AUTO / ON switch on the HMI. In AUTO it starts above 30 °C, and it keeps running during an E-stop. The jack is manual, so the HMI only reads pressure. The first 8 pumps just close the gap between the plates (0 psi); after contact each pump adds 1 psi. Open the release valve to lower the ram slowly (pressure drops first, then the plate), and close it at any time to stop. Above 5 psi a warning shows; above 15 psi the E-stop trips (you can keep pumping to test it). The E-stop also trips on over-temperature, the E-stop button, or the cabinet door opening. It cuts heater power, and the alarm clears by itself once the cause is gone (door closed, button released, pressure and temperature normal). Press START again to resume heating.</small>
 </div>
 </div>
 <div id="right"><div id="bezel"><div id="hmi">
@@ -133,12 +135,14 @@ svg [data-a]{cursor:pointer}
     </div>
     <div class="rt">
       <div class="box">PRESSURE <b id="pr">0</b> psi<div class="bar"><i id="prb"></i></div><b id="prs" style="font-size:12px"></b></div>
-      <div class="box">SETPOINT <b id="sp">482.2</b>°C<br>VENT FAN: <span id="fan">OFF</span></div>
+      <div class="box" style="font-size:13px">SET &nbsp;TOP <b id="spTm" style="font-size:14px">482.2</b> &nbsp;BOT <b id="spBm" style="font-size:14px">482.2</b> °C</div>
+      <div class="box">VENT FAN: <b id="fan" style="font-size:13px">OFF</b><div class="fm"><button data-a="fan" data-m="off" id="fm-off">OFF</button><button data-a="fan" data-m="auto" id="fm-auto">AUTO</button><button data-a="fan" data-m="on" id="fm-on">ON</button></div></div>
       <button id="runb" data-a="run">START</button>
     </div>
   </div></div>
   <div class="pg" id="pg-heat">
-    <div class="spr">SETPOINT <button data-a="spDn">−</button><b id="sp2" data-a="spSet" style="font-size:20px;cursor:pointer;text-decoration:underline">482.2</b>°C <button data-a="spUp">+</button></div>
+    <div class="spr">TOP PLATE <button data-a="spDn" data-w="top">−</button><b id="spT" data-a="spSet" data-w="top" style="font-size:18px;cursor:pointer;text-decoration:underline;min-width:56px;text-align:center">482.2</b>°C <button data-a="spUp" data-w="top">+</button></div>
+    <div class="spr" style="margin-top:3px">BOTTOM PLATE <button data-a="spDn" data-w="bot">−</button><b id="spB" data-a="spSet" data-w="bot" style="font-size:18px;cursor:pointer;text-decoration:underline;min-width:56px;text-align:center">482.2</b>°C <button data-a="spUp" data-w="bot">+</button></div>
     <table>
       <tr><th>Section</th><th>Temp</th><th>Heater output</th><th>Enable</th></tr>
       <tr><td>1A top left</td><td id="ht0"></td><td id="hd0"></td><td><button class="tg on" id="he0" data-a="en" data-i="0">ON</button></td></tr>
@@ -156,7 +160,7 @@ svg [data-a]{cursor:pointer}
     <button data-a="ack" style="position:absolute;right:8px;top:30px;width:80px;height:34px;background:#d97706">ACK</button>
   </div>
   <div id="kp">
-    <div style="font-size:12px;color:#94a3b8">ENTER SETPOINT (°C)</div>
+    <div id="kpt" style="font-size:12px;color:#94a3b8">ENTER SETPOINT (°C)</div>
     <div id="kpv" style="background:#1f2937;border-radius:4px;padding:0 10px;font-size:28px;text-align:right;height:38px;line-height:36px;margin:2px 0"></div>
     <div id="kpm" style="font-size:11px;height:14px"></div>
     <div id="kpg"><button data-a="kp" data-k="7">7</button><button data-a="kp" data-k="8">8</button><button data-a="kp" data-k="9">9</button><button data-a="kp" data-k="BS" style="background:#475569;font-size:15px">⌫</button><button data-a="kp" data-k="4">4</button><button data-a="kp" data-k="5">5</button><button data-a="kp" data-k="6">6</button><button data-a="kp" data-k="CLR" style="background:#475569;font-size:15px">CLR</button><button data-a="kp" data-k="1">1</button><button data-a="kp" data-k="2">2</button><button data-a="kp" data-k="3">3</button><button data-a="kp" data-k="C" style="background:#7f1d1d;font-size:13px">CANCEL</button><button data-a="kp" data-k="0">0</button><button data-a="kp" data-k=".">.</button><button data-a="kp" data-k="OK" style="background:#16a34a;font-size:16px;grid-column:span 2">ENTER</button></div>
@@ -2478,7 +2482,7 @@ const C={amb:22,spMin:100,spMax:500,over:520,
   pWarn:5,pTrip:15,pCap:25,pScale:20,stroke:.125,bleedRate:3,lowerRate:.1, // bleedRate psi/s and lowerRate ram travel/s while the release valve is open; stroke = share of ram travel per pump before the plates touch (8 pumps),   // psi: warning above 5, E-stop above 15
   cap:6000,    // J/K thermal mass per section (quarter plate)
   hw:600,      // W per heater
-  loss:1.2,fanLoss:.2,kp:.05,ki:.001,
+  loss:1.2,fanLoss:.2,fanOn:30,kp:.05,ki:.001,
   lifeHrs:4,   // hours of full-power heating per heater (shortened for demo)
   life0:[95,90,100,85,22,100,95,90]}; // hidden starting life %, heaters 1A-1..1A-5, 1B-1..1B-3
 C.qrUrl='';   // QR target: put your final GitHub Pages URL here, or leave blank to use this page's own address
@@ -2493,7 +2497,7 @@ const mmss=t=>{t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+'
 let S,sig='';
 
 function init(){
-  S={run:false,sp:482.2,P:0,pos:0,rv:false,t:0,fan:false,paused:false,es:null,btn:false,door:false,al:{},
+  S={run:false,sp:{top:482.2,bot:482.2},fanMode:'auto',P:0,pos:0,rv:false,t:0,fan:false,paused:false,es:null,btn:false,door:false,al:{},
      z:[0,1,2,3].map(()=>({T:C.amb,en:true,d:0,I:0,stuck:false})),
      h:C.life0.map(l=>({life:l,fuse:true}))};
   [0,1,2,3].forEach(i=>{$('he'+i).textContent='ON';$('he'+i).classList.add('on')});
@@ -2522,7 +2526,7 @@ function tick(){
     if(off){z.d=0;z.I=0}
     else if(z.stuck){z.d=1}
     else if(S.run&&z.en){
-      const e=S.sp-z.T;
+      const e=S.sp[i<2?'top':'bot']-z.T;
       z.I=clamp(z.I+(Math.abs(e)<30?e*dt:0),0,1000);
       z.d=clamp(C.kp*e+C.ki*z.I,0,1);
     } else {z.d=0;z.I=0}
@@ -2535,7 +2539,7 @@ function tick(){
     if(du>0){H.life-=du*dt/(C.lifeHrs*3600)*100;
       if(H.life<=0){H.life=0;H.fuse=false;raise('f'+h,'FUSE BLOWN '+hid(h)+' – REPLACE HEATER')}}
   });
-  S.fan=!off&&S.z.some(z=>z.T>60);
+  S.fan=S.fanMode==='on'||(S.fanMode==='auto'&&S.z.some(z=>z.T>C.fanOn));   // fan circuit bypasses the E-stop
   // release valve: pressure bleeds off first, then the ram lowers (real time, not sim speed)
   if(S.rv){ if(S.P>0) S.P=Math.max(0,S.P-C.bleedRate*0.1); else S.pos=Math.max(0,S.pos-C.lowerRate*0.1); }
   chk();refresh();
@@ -2557,8 +2561,9 @@ function refresh(){
   $('prb').style.width=clamp(P/C.pScale*100,0,100)+'%';$('prb').style.background=pc;
   $('prs').textContent=P>C.pTrip?'OVER LIMIT – E-STOP':P>C.pWarn?'WARNING (>'+C.pWarn+' psi)':'NORMAL';
   $('prs').style.color=pc;
-  $('sp').textContent=S.sp.toFixed(1);$('sp2').textContent=S.sp.toFixed(1);
-  $('fan').textContent=S.fan?'ON':'OFF';
+  ['T','B'].forEach((k,j)=>{const v=S.sp[j?'bot':'top'].toFixed(1);$('sp'+k).textContent=v;$('sp'+k+'m').textContent=v});
+  $('fan').textContent=S.fan?'RUNNING':'OFF';
+  ['off','auto','on'].forEach(m=>$('fm-'+m).style.background=S.fanMode===m?'#2563eb':'');
   const rb=$('runb');rb.textContent=S.run?'STOP':'START';rb.className=S.run?'stop':'';
   const keys=Object.keys(S.al),n=keys.length;
   $('al').style.display=n?'block':'none';$('al').textContent='ALARM '+n;
@@ -2614,9 +2619,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   switch(b.dataset.a){
     case 'run': if(!S.es) S.run=!S.run; break;
-    case 'spUp': S.sp=Math.min(C.spMax,Math.round((S.sp+5)*10)/10); break;
-    case 'spDn': S.sp=Math.max(C.spMin,Math.round((S.sp-5)*10)/10); break;
-    case 'spSet': kpOpen(); break;
+    case 'spUp': {const w=b.dataset.w;S.sp[w]=Math.min(C.spMax,Math.round((S.sp[w]+5)*10)/10);break}
+    case 'spDn': {const w=b.dataset.w;S.sp[w]=Math.max(C.spMin,Math.round((S.sp[w]-5)*10)/10);break}
+    case 'spSet': kpOpen(b.dataset.w); break;
+    case 'fan': S.fanMode=b.dataset.m; break;
     case 'kp': kpKey(b.dataset.k); break;
     case 'en': {const z=S.z[b.dataset.i];z.en=!z.en;b.textContent=z.en?'ON':'OFF';b.classList.toggle('on',z.en);break}
     case 'ack': Object.values(S.al).forEach(a=>a.ack=true); sig=''; break;
@@ -2640,19 +2646,19 @@ function fit(){
 }
 window.addEventListener('resize',fit);
 // on-screen numeric keypad for setpoint entry (no device keyboard)
-let KP='';
+let KP='',KW='top';
 function kpRender(msg){
-  $('kpv').textContent=KP||S.sp.toFixed(1);$('kpv').style.color=KP?'#fff':'#64748b';
+  $('kpv').textContent=KP||S.sp[KW].toFixed(1);$('kpv').style.color=KP?'#fff':'#64748b';
   $('kpm').textContent=msg||('Allowed range '+C.spMin+' to '+C.spMax+' °C');$('kpm').style.color=msg?'#f87171':'#94a3b8';
 }
-function kpOpen(){KP='';$('kp').style.display='block';kpRender()}
+function kpOpen(w){KW=w||'top';KP='';$('kpt').textContent='ENTER '+(KW==='top'?'TOP':'BOTTOM')+' PLATE SETPOINT (°C)';$('kp').style.display='block';kpRender()}
 function kpKey(k){
   if(k==='C'){$('kp').style.display='none';return}
   if(k==='OK'){
     const v=parseFloat(KP);
     if(isNaN(v)){$('kp').style.display='none';return}
     if(v<C.spMin||v>C.spMax){kpRender('Out of range: '+C.spMin+' to '+C.spMax+' °C');return}
-    S.sp=Math.round(v*10)/10;$('kp').style.display='none';return;
+    S.sp[KW]=Math.round(v*10)/10;$('kp').style.display='none';return;
   }
   if(k==='CLR') KP='';
   else if(k==='BS') KP=KP.slice(0,-1);
